@@ -304,10 +304,11 @@ and the Edit row is AppKit.
 - [ ] **Remove while editing clears the fields**, and the expansion still expands
       correctly by typing it afterwards.
 
-## 9e. A second copy, and the STARTUP line (2026-12-04)
+## 9e. Secure input, a second copy, and the STARTUP line (2026-12-04)
 
-Both came out of a report of "Vietnamese sometimes turns itself off". Neither is
-reachable from a test: they need a second process and a signed bundle.
+The three came out of one report, "Vietnamese sometimes turns itself off". None
+of them is reachable from a test: they need the window server, a second process
+and a signed bundle.
 
 - [ ] **The STARTUP line names the build.** Launch the installed app and run
       `rg STARTUP ~/Library/Logs/GlowKey/glowkey.log | tail -3`: the first line
@@ -320,6 +321,13 @@ reachable from a test: they need a second process and a signed bundle.
       exits`. The same holds for `GlowKey Dev` launched while `GlowKey` runs.
 - [ ] **A restart is not mistaken for a second copy.** `just install` while
       GlowKey runs: the new build starts and types; no "already running" line.
+- [ ] **Secure input shows a padlock.** In Terminal, turn on Terminal → Secure
+      Keyboard Entry, then switch to TextEdit and wait three seconds: the glyph
+      becomes a padlock, the menu's first row names Terminal, and the log has
+      `SECURE INPUT on — held by Terminal (com.apple.Terminal, pid N)`.
+- [ ] **And recovers.** Turn Secure Keyboard Entry off: within two seconds the
+      glyph is the `V` badge again, the log has `SECURE INPUT released`, and
+      `hoo` types `hô`.
 
 ## 10. Permission gate, on a fresh grant
 

@@ -210,6 +210,10 @@ impl MenuController {
         // question the indicator exists to answer — and the ignore list is the
         // feature the app is for.
         let dead = crate::platform::macos::tap_is_dead();
+        // Secure input is the other way no keystroke reaches the engine while the
+        // mode still says Vietnamese: another application holds Secure Keyboard
+        // Entry, and macOS withholds keys from every tap until it lets go.
+        let secure = crate::platform::macos::secure_input_holder().is_some();
         let vietnamese = self.state().mode_is_vietnamese();
         let suspended = vietnamese && !self.state().is_active();
         let mtm = MainThreadMarker::from(self);
@@ -218,6 +222,14 @@ impl MenuController {
                 if dead {
                     button.setImage(None);
                     button.setTitle(&NSString::from_str("⚠"));
+                } else if secure {
+                    if let Some(lock) = lock_glyph() {
+                        button.setTitle(&NSString::from_str(""));
+                        button.setImage(Some(&lock));
+                    } else {
+                        button.setImage(None);
+                        button.setTitle(&NSString::from_str("🔒"));
+                    }
                 } else {
                     let letter = if vietnamese { "V" } else { "E" };
                     button.setTitle(&NSString::from_str(""));
@@ -255,6 +267,16 @@ impl MenuController {
                 "",
                 mtm,
             );
+            self.add_separator(menu, mtm);
+        } else if let Some(holder) = crate::platform::macos::secure_input_holder() {
+            let line = format!(
+                "{holder} {}",
+                t(
+                    "is using Secure Keyboard Entry — Vietnamese is paused until it lets go",
+                    "đang bật nhập liệu bảo mật — tiếng Việt tạm dừng cho đến khi nó tắt",
+                )
+            );
+            self.add_disabled(menu, &format!("🔒 {line}"), mtm);
             self.add_separator(menu, mtm);
         }
 
@@ -437,6 +459,18 @@ impl MenuController {
     fn add_separator(&self, menu: &NSMenu, _mtm: MainThreadMarker) {
         menu.addItem(&NSMenuItem::separatorItem(_mtm));
     }
+}
+
+/// The padlock shown while another application holds secure input: the system
+/// symbol, as a template so it follows the menu bar's light or dark ink. `None`
+/// if the symbol is unavailable, in which case the caller writes the emoji.
+fn lock_glyph() -> Option<Retained<NSImage>> {
+    let image = NSImage::imageWithSystemSymbolName_accessibilityDescription(
+        &NSString::from_str("lock.fill"),
+        Some(&NSString::from_str("Secure Keyboard Entry")),
+    )?;
+    image.setTemplate(true);
+    Some(image)
 }
 
 /// Draws the menu bar badge: a filled rounded square with `letter` cut out of it,

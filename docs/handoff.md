@@ -641,6 +641,12 @@ permission gate after the other had run. `signed ad-hoc` or an unexpected path o
 that line is that problem. A second copy started while one runs logs `STARTUP
 another GlowKey is already running` and exits.
 
+**`SECURE INPUT on — held by …` explains "it stopped typing Vietnamese" with no
+other trace.** While any application holds Secure Keyboard Entry, macOS passes no
+keystrokes to the tap, which stays enabled and trusted, so nothing else in the log
+changes. The line names the holder; the menu bar shows a padlock until
+`SECURE INPUT released`.
+
 **`TAP disabled by timeout` is the line to grep for first in any freeze report.**
 It does not mean GlowKey was slow, it means the callback did not return and macOS
 killed the tap — and while that was happening every keystroke on the machine was
@@ -725,7 +731,9 @@ stop both variants first.
   macOS makes the *terminal* the responsible process and the tap inherits the
   terminal's grant. Verified both ways — the same bundle launched with `open`
   waits for a permission of its own.
-- Does not work in secure/password fields (macOS withholds those events).
+- Does not work while any application holds secure input — a password field, a
+  terminal's Secure Keyboard Entry (macOS withholds keystrokes from every tap).
+  The menu bar shows a padlock and the log names the holder (§7).
 - The project lives at `~/project/ai/glowkey` inside the `ai/` container of ~25
   repos (`ai/` is NOT a repo; `ls` prints empty in the sandbox — use glob/find).
 

@@ -6,6 +6,9 @@ All notable changes to `glowkey-input` are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `FlushCause::SecureInputEnded`, for the flush a shell makes when another application releases Secure Keyboard Entry: the keys typed while it was held reached the document without passing through the shell.
+
 ### Fixed
 - A macro fired by **Tab** now consumes the Tab instead of replaying it: the key was the trigger, and replaying it moved the focus or accepted a completion the moment the expansion landed. A space still types, and a Tab after an auto-fix restore is still replayed.
 

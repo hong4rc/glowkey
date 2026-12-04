@@ -61,6 +61,10 @@ pub enum FlushCause {
     /// The tap was re-enabled after the system disabled it, so keystrokes were
     /// delivered natively while it was off and the render is stale.
     TapRecovered,
+    /// Another application stopped holding Secure Keyboard Entry. While it held
+    /// it, macOS delivered keystrokes natively without passing them to the tap,
+    /// so the render is as stale as after a disabled tap.
+    SecureInputEnded,
 }
 
 impl FlushCause {
@@ -77,6 +81,7 @@ impl FlushCause {
             Self::ExclusionToggle => "exclusion-toggle",
             Self::Reset => "reset-input",
             Self::TapRecovered => "tap-recovered",
+            Self::SecureInputEnded => "secure-input-ended",
         }
     }
 }

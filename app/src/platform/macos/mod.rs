@@ -62,6 +62,7 @@ mod emit;
 mod health;
 mod identity;
 mod permission;
+mod secure_input;
 mod settings;
 mod single_instance;
 #[cfg(test)]
@@ -69,6 +70,7 @@ mod tests;
 
 pub use health::tap_is_dead;
 pub use permission::open_accessibility_settings;
+pub use secure_input::holder as secure_input_holder;
 
 /// The policy's verdict on one key. Re-exported so the adapter's tests can name
 /// it without reaching across crates.
@@ -410,6 +412,14 @@ fn tap_dispatch(
     // Skip GlowKey's own synthesized events so they do not feed back into the tap.
     if is_own_event(event) {
         return event.as_ptr();
+    }
+
+    // A keystroke reaching the tap ends any secure input episode, and the keys
+    // typed during it reached the document without us: flush, like any other gap
+    // in the tap's grip on the keystream.
+    if secure_input::keystroke_arrived() {
+        ctx.state.flush(glowkey_input::FlushCause::SecureInputEnded);
+        crate::menu_bar::refresh_glyph();
     }
 
     ctx.state.last_key_at.set(Some(Instant::now()));

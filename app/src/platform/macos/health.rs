@@ -250,6 +250,17 @@ pub(super) fn check_tap_health(ctx: &TapContext, ctx_ptr: *mut c_void) {
             return;
         }
     }
+    // Secure input first: it stops keystrokes reaching a tap that is enabled and
+    // trusted, so nothing below would notice it (`secure_input`).
+    match super::secure_input::poll() {
+        super::secure_input::Change::Started => crate::menu_bar::refresh_glyph(),
+        super::secure_input::Change::Ended => {
+            ctx.state.flush(glowkey_input::FlushCause::SecureInputEnded);
+            crate::menu_bar::refresh_glyph();
+        }
+        super::secure_input::Change::None => {}
+    }
+
     let enabled = match ctx.port.try_borrow() {
         Ok(slot) => slot
             .as_ref()

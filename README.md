@@ -70,20 +70,20 @@ records the layering.
 > project does not have; Windows code signing is not set up either. So this is a
 > build-it-yourself project for a technical audience, and installing it means
 > stepping past your operating system's warnings on purpose. Both platforms need
-> a manual step below, and on macOS **you will have to re-grant the Accessibility
-> permission after every update** — an unsigned app gets a new identity on every
-> build, and macOS ties the permission to that identity. If that is more friction
+> a manual step below. On macOS, releases after 0.1.0 are signed with the
+> project's own certificate, so the Accessibility permission survives updates;
+> 0.1.0 was signed ad-hoc and loses it on every update. If that is more friction
 > than you want, Unikey and EVKey are signed and are the reasonable choice.
 
 ### macOS
 
-Download the disk image from the [releases page](../../releases) and drag
-**GlowKey** to Applications. macOS will refuse to open it — *"GlowKey is damaged
-and can't be opened"* — because the released build is **ad-hoc signed**: signed
-with no identity at all, which is not the same as signed-but-unnotarized and is
-the harsher of the two Gatekeeper paths. Notarizing needs a paid Apple Developer
-account this project does not have. It is not damaged. Clear the quarantine flag
-once:
+Install with Homebrew (`brew install --cask hong4rc/tap/glowkey`), or download
+the disk image from the [releases page](../../releases) and drag **GlowKey** to
+Applications. macOS will refuse to open it the first time, possibly calling it
+*"damaged"*, because the build is signed with the project's own certificate
+rather than notarized by Apple. Notarizing needs a paid
+Apple Developer account this project does not have. It is not damaged. Clear the
+quarantine flag once:
 
 ```
 xattr -dr com.apple.quarantine /Applications/GlowKey.app

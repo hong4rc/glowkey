@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted (2026-09-03).
+Accepted (2026-09-03). Amended (2026-12-04): releases are signed with the same
+certificate, on the owner's machine; see the amendment below.
 
 ## Context
 
@@ -71,6 +72,41 @@ understood.
   build quietly falls back to ad-hoc — the "no signing identity" line in the
   build output is the signal. Ten-year validity pushes this out far enough not to
   matter in practice.
+
+## Amendment (2026-12-04): releases are signed with the same certificate
+
+The rejection of "a signing key in CI" stands, but its conclusion that CI
+should therefore sign releases ad-hoc turned out to cost more than Gatekeeper.
+Homebrew installs the release to the same path, under the same bundle
+identifier, as `just install`. macOS keeps one Accessibility grant per bundle
+identifier, bound to the designated requirement of the granted build, so on the
+owner's machine the ad-hoc release and the certificate-signed local build could
+never both hold it: after each swap the switch read "on", matched nothing, and
+the app waited at the permission gate with no explanation. Every user's
+`brew upgrade` dropped the grant for the same reason.
+
+So releases are now **built and signed on the owner's machine**, with the same
+"GlowKey Developer" certificate, and published by hand:
+
+- `just release-dmg` (`scripts/release-local.sh`) tests, builds, refuses to
+  continue unless the app is signed with the certificate whose SHA-1 is pinned
+  in `scripts/release-certificate.sha1`, runs the networking-framework guard,
+  and makes the disk image. `scripts/cask.sh` writes the tap's cask from that
+  disk image, and the cask is installed from the local file before anything is
+  published.
+- `.github/workflows/release.yml` no longer builds. On a published release it
+  downloads the disk image and checks the version, the pinned certificate and
+  the networking guard against the bytes that ship.
+- The key still never leaves the owner's keychain.
+
+Consequences: a Homebrew copy and a local build share one grant (verified on
+2026-12-04: a cask install from the trial disk image and `just install` over it
+both started with `Accessibility granted` and no re-grant), and upgrades keep
+it. The certificate is now part of every user's grant, so **it must be backed
+up**: a new machine imports the exported identity; `setup-signing.sh` making a
+fresh one there would change the requirement and drop every user's grant on the
+next upgrade, which is why the certificate is pinned and checked twice. Users
+upgrading from 0.1.0, which was ad-hoc, re-grant once.
 
 ## Not yet verified
 

@@ -561,8 +561,12 @@ Checklist: `docs/manual-verification-windows.md`.
    self-signed identity when one exists and says so, ad-hoc otherwise; it also
    stamps the version from `app/Cargo.toml` and prints the designated
    requirement, so the cdhash churn behind the re-grant problem is visible at
-   build time. `scripts/make-dmg.sh` + `.github/workflows/release.yml` turn a
-   `v*` tag into a disk image. Not notarized (no paid Apple account, by choice),
+   build time. Releases are built on the owner's machine by
+   `just release-dmg` (`scripts/release-local.sh`), signed with the certificate
+   pinned in `scripts/release-certificate.sha1`, so a Homebrew copy and a
+   `just install` copy share one Accessibility grant; `scripts/cask.sh` writes
+   the tap's cask from that disk image, and `.github/workflows/release.yml` only
+   checks the published one. Not notarized (no paid Apple account, by choice),
    so a downloaded copy needs `xattr -dr com.apple.quarantine` once. See
    `docs/decisions/0006`.
 

@@ -123,6 +123,14 @@ check: lint test
 dmg: install-only
     bash scripts/make-dmg.sh
 
+# Signed with the pinned release certificate, so a Homebrew upgrade and a local
+# install share one Accessibility grant. Prints the publishing steps.
+#
+# Build and check a release disk image on this machine.
+[macos]
+release-dmg *args:
+    bash scripts/release-local.sh {{args}}
+
 # Without it every install costs an Accessibility re-grant: macOS keys the grant
 # to the ad-hoc signature's cdhash, which changes with every build.
 #

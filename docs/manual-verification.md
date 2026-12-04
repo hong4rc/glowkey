@@ -304,16 +304,22 @@ and the Edit row is AppKit.
 - [ ] **Remove while editing clears the fields**, and the expansion still expands
       correctly by typing it afterwards.
 
-## 9e. The STARTUP line (2026-12-04)
+## 9e. A second copy, and the STARTUP line (2026-12-04)
 
-It came out of a report of "Vietnamese sometimes turns itself off", and no test
-reaches it: it reads the signature of an installed bundle.
+Both came out of a report of "Vietnamese sometimes turns itself off". Neither is
+reachable from a test: they need a second process and a signed bundle.
 
 - [ ] **The STARTUP line names the build.** Launch the installed app and run
       `rg STARTUP ~/Library/Logs/GlowKey/glowkey.log | tail -3`: the first line
       of the run reads `GlowKey <version> (<commit>) at /Applications/GlowKey.app,
       signed by "GlowKey Developer"`. A build without the certificate says
       `signed ad-hoc (…)` instead.
+- [ ] **A second copy exits.** With GlowKey running, run
+      `open -n /Applications/GlowKey.app`: no second menu bar glyph appears, and
+      the log gains `STARTUP another GlowKey is already running (pid N) — this one
+      exits`. The same holds for `GlowKey Dev` launched while `GlowKey` runs.
+- [ ] **A restart is not mistaken for a second copy.** `just install` while
+      GlowKey runs: the new build starts and types; no "already running" line.
 
 ## 10. Permission gate, on a fresh grant
 

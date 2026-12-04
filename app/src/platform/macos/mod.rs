@@ -63,6 +63,7 @@ mod health;
 mod identity;
 mod permission;
 mod settings;
+mod single_instance;
 #[cfg(test)]
 mod tests;
 
@@ -430,6 +431,21 @@ pub fn run() {
     // identifier take turns at the Accessibility gate, and this line is how the
     // log tells them apart (`identity`).
     crate::log::log(&format!("STARTUP {}", identity::describe()));
+
+    // Then make sure it is the only one. Two GlowKeys are two taps, and every
+    // Vietnamese edit would land twice (`single_instance`).
+    let _instance = match single_instance::claim() {
+        single_instance::Claim::Claimed(guard) => guard,
+        single_instance::Claim::Taken(holder) => {
+            let holder =
+                holder.map_or_else(|| "another process".to_string(), |pid| format!("pid {pid}"));
+            crate::log::log(&format!(
+                "STARTUP another GlowKey is already running ({holder}) — this one exits"
+            ));
+            eprintln!("GlowKey: another copy is already running ({holder}); exiting.");
+            return;
+        }
+    };
 
     // Settings are loaded before the permission gate because the gate's alert is
     // the first thing the user sees, and it has to speak their language too.

@@ -638,7 +638,8 @@ be two builds sharing `io.glowkey.GlowKey`: a stale ad-hoc copy in
 `/Applications`, started by the login item, and a newer certificate-signed build.
 macOS keeps one Accessibility grant per bundle identifier, so each sat at the
 permission gate after the other had run. `signed ad-hoc` or an unexpected path on
-that line is that problem.
+that line is that problem. A second copy started while one runs logs `STARTUP
+another GlowKey is already running` and exits.
 
 **`TAP disabled by timeout` is the line to grep for first in any freeze report.**
 It does not mean GlowKey was slow, it means the callback did not return and macOS

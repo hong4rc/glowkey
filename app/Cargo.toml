@@ -42,8 +42,11 @@ objc2 = "0.6"
 objc2-foundation = { version = "0.3", features = ["NSString", "NSArray", "NSObject", "NSDictionary", "NSGeometry", "NSURL", "NSBundle", "NSLocale", "NSFileManager"] }
 objc2-app-kit = { version = "0.3", features = ["NSAlert", "NSApplication", "NSWorkspace", "NSPasteboard", "NSRunningApplication", "NSStatusBar", "NSStatusItem", "NSMenu", "NSMenuItem", "NSWindow", "NSResponder", "NSView", "NSControl", "NSButton", "NSTextField", "NSSegmentedControl", "NSStackView", "NSTabView", "NSTabViewItem", "NSLayoutConstraint", "NSUserInterfaceLayout", "NSCell", "NSText", "NSFont", "NSPanel", "NSSavePanel", "NSOpenPanel", "NSColor", "NSLayoutAnchor", "NSScrollView", "NSClipView", "NSImage", "NSImageView", "NSBezierPath", "NSGraphics", "NSGraphicsContext", "NSStringDrawing", "NSAttributedString"] }
 objc2-core-graphics = { version = "0.3", features = ["CGEvent", "CGEventTypes", "CGEventSource", "CGError"] }
-objc2-core-foundation = { version = "0.3", features = ["CFRunLoop", "CFMachPort", "CFBase", "CFDictionary", "CFNumber", "CFDate"] }
+objc2-core-foundation = { version = "0.3", features = ["CFRunLoop", "CFMachPort", "CFBase", "CFDictionary", "CFNumber", "CFDate", "CFArray", "CFString"] }
 objc2-service-management = "0.3"
+# Reads the running build's own code signature for the STARTUP line, so the log
+# says which of two builds sharing a bundle identifier is running.
+objc2-security = { version = "0.3", features = ["CSCommon", "SecBase", "SecCode", "SecStaticCode", "SecCertificate"] }
 
 # The Windows backend: a WH_KEYBOARD_LL hook plus SendInput, which is the same
 # intercept/suppress/inject shape the CGEventTap gives on macOS. See

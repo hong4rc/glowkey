@@ -34,7 +34,7 @@ const COMMIT: &str = env!("GLOWKEY_COMMIT");
 /// from a working tree as often as from a tag, so the commit is the part that
 /// answers "which GlowKey are you running?" — and a trailing `+` says the tree
 /// had uncommitted changes, so the hash names the parent rather than the code.
-fn build_string() -> String {
+pub(crate) fn build_string() -> String {
     let version = version_string();
     if COMMIT.is_empty() {
         version

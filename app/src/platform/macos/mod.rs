@@ -60,6 +60,7 @@ mod adapt;
 mod dispatch;
 mod emit;
 mod health;
+mod identity;
 mod permission;
 mod settings;
 #[cfg(test)]
@@ -423,6 +424,12 @@ fn tap_dispatch(
 pub fn run() {
     // First, so that anything below which panics says so somewhere readable.
     crate::log::install_panic_hook();
+
+    // Which build this is, before anything can stop it: the version, the path it
+    // was launched from and its signature. Two builds sharing one bundle
+    // identifier take turns at the Accessibility gate, and this line is how the
+    // log tells them apart (`identity`).
+    crate::log::log(&format!("STARTUP {}", identity::describe()));
 
     // Settings are loaded before the permission gate because the gate's alert is
     // the first thing the user sees, and it has to speak their language too.

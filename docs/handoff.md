@@ -631,6 +631,15 @@ the test profile, pinned by `crates/glowkey-session/tests/latency.rs` and measur
 per word by `cargo bench -p glowkey-session`. So a large `EMIT took=` means the AX
 guard or `CGEventPost`, never Vietnamese logic.
 
+**Read the run's first `STARTUP` line before anything else.** It names the build
+(`GlowKey 0.1.0 (8b8814d) at /Applications/GlowKey.app, signed by "GlowKey
+Developer"`). On 2026-12-04 "Vietnamese sometimes turns itself off" turned out to
+be two builds sharing `io.glowkey.GlowKey`: a stale ad-hoc copy in
+`/Applications`, started by the login item, and a newer certificate-signed build.
+macOS keeps one Accessibility grant per bundle identifier, so each sat at the
+permission gate after the other had run. `signed ad-hoc` or an unexpected path on
+that line is that problem.
+
 **`TAP disabled by timeout` is the line to grep for first in any freeze report.**
 It does not mean GlowKey was slow, it means the callback did not return and macOS
 killed the tap — and while that was happening every keystroke on the machine was

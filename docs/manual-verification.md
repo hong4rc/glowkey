@@ -304,6 +304,17 @@ and the Edit row is AppKit.
 - [ ] **Remove while editing clears the fields**, and the expansion still expands
       correctly by typing it afterwards.
 
+## 9e. The STARTUP line (2026-12-04)
+
+It came out of a report of "Vietnamese sometimes turns itself off", and no test
+reaches it: it reads the signature of an installed bundle.
+
+- [ ] **The STARTUP line names the build.** Launch the installed app and run
+      `rg STARTUP ~/Library/Logs/GlowKey/glowkey.log | tail -3`: the first line
+      of the run reads `GlowKey <version> (<commit>) at /Applications/GlowKey.app,
+      signed by "GlowKey Developer"`. A build without the certificate says
+      `signed ad-hoc (…)` instead.
+
 ## 10. Permission gate, on a fresh grant
 
 - [ ] Copy the app to a new location (or rebuild after a code change if you have

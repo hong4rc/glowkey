@@ -79,6 +79,36 @@ killall -9 "GlowKey Dev" 2>/dev/null || true
 
 bash "$ROOT/scripts/build-app.sh" release
 
+# 3. Whatever was installed before may have been signed differently: the
+#    Homebrew cask ships the release disk image, which CI signs ad-hoc, and this
+#    script signs with the local certificate. macOS keeps one Accessibility
+#    grant per bundle identifier, bound to the designated requirement of the
+#    build that was granted, so after a swap the switch in System Settings still
+#    shows "on" but no longer matches, and the new build sits at the permission
+#    gate with nothing on screen to say why. Only one of the two ever works.
+#    When the requirement changes, clear the grant so the app asks afresh.
+designated_requirement() {
+    codesign -d -r- "$1" 2>&1 | sed -n 's/^#* *designated => //p'
+}
+if [ -d "$TARGET" ]; then
+    OLD_REQ="$(designated_requirement "$TARGET")"
+    NEW_REQ="$(designated_requirement "$SOURCE")"
+    if [ "$OLD_REQ" != "$NEW_REQ" ]; then
+        RESET_GRANT=true
+        echo "==> The installed GlowKey was signed differently ($OLD_REQ)"
+    fi
+fi
+
+# 4. A Homebrew install of the same app. Both write /Applications/GlowKey.app,
+#    so they cannot sit side by side, and while Homebrew still lists the cask a
+#    `brew upgrade` or `brew reinstall` puts the ad-hoc release back over this
+#    build. Unregister it, so the build installed here is the only GlowKey.
+if command -v brew >/dev/null 2>&1 && brew list --cask glowkey >/dev/null 2>&1; then
+    echo "==> Removing the Homebrew install of GlowKey (it shares this app's path and identity)"
+    HOMEBREW_NO_AUTOREMOVE=1 brew uninstall --cask glowkey
+    echo "    To go back to the Homebrew release: brew install --cask glowkey"
+fi
+
 # Replace rather than copy over the top, so files dropped from the bundle do not
 # linger. Checked first: only ever remove something that really is this app.
 if [ -e "$TARGET" ]; then
@@ -90,7 +120,7 @@ if [ -e "$TARGET" ]; then
 fi
 
 if [ "$RESET_GRANT" = true ]; then
-    echo "==> Clearing the old ad-hoc Accessibility grant (it can never match again)"
+    echo "==> Clearing the old Accessibility grant (it was made for a differently signed build)"
     tccutil reset Accessibility io.glowkey.GlowKey >/dev/null 2>&1 || true
     echo "    Grant it once more when asked — with the identity in place, later"
     echo "    rebuilds keep it."
